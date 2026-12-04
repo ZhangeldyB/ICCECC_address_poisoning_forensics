@@ -60,6 +60,16 @@ class Config:
             return int(datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(timezone.utc).timestamp())
         return parse(self.raw["window"]["start"]), parse(self.raw["window"]["end"])
 
+    def context_days(self) -> tuple[float, float]:
+        """Days collected before and after the analysis window (history for matching, follow-up for losses)."""
+        c = self.raw.get("context") or {}
+        return float(c.get("before_days", 0)), float(c.get("after_days", 0))
+
+    def collect_window_ts(self) -> tuple[int, int]:
+        a, b = self.window_ts()
+        before, after = self.context_days()
+        return a - int(before * 86400), b + int(after * 86400)
+
     def digest(self) -> str:
         """SHA-256 of the canonical configuration; recorded in every evidence report."""
         blob = json.dumps(self.raw, sort_keys=True, separators=(",", ":")).encode()

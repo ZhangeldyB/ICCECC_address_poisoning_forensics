@@ -11,6 +11,10 @@ window:            # UTC, 30 days. Change to the period you want to study.
   start: "2026-10-01T00:00:00Z"
   end:   "2026-10-31T00:00:00Z"
 
+context:
+  before_days: 7
+  after_days: 30
+
 collect:
   chunk_blocks: 10      # blocks per eth_getLogs call; halves automatically on provider errors
   workers: 4             # parallel chunk downloads

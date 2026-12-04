@@ -47,7 +47,7 @@ def run(cfg: Config, reuse: bool = False) -> None:
     if reuse:
         print("Reusing matches and aggregates from the previous build ...")
     else:
-        _heavy_stages(con, glob, low, minpay, W, S)
+        _heavy_stages(con, glob, low, minpay, W, S, _analysis_filter(cfg))
 
     causal = bool(d.get("causal_features", True))
     have = {r[0] for r in con.execute("SELECT table_name FROM information_schema.tables").fetchall()}
@@ -57,10 +57,11 @@ def run(cfg: Config, reuse: bool = False) -> None:
 
     # An address with many payment-sized transfers of its own is an established address
     # (exchange, bot, vanity-address sibling), not a single-purpose lookalike: drop it as actor.
-    con.execute("""
+    pay_src = "normal_win" if "normal_win" in have else "normal"   # databases built by v1.1 lack normal_win
+    con.execute(f"""
         CREATE OR REPLACE TABLE paycount AS
         SELECT addr, count(*) AS n FROM (
-            SELECT from_addr AS addr FROM normal UNION ALL SELECT to_addr FROM normal) GROUP BY addr
+            SELECT from_addr AS addr FROM {pay_src} UNION ALL SELECT to_addr FROM {pay_src}) GROUP BY addr
     """)
     con.execute(f"""
         CREATE OR REPLACE TABLE best_f AS
@@ -87,7 +88,17 @@ def run(cfg: Config, reuse: bool = False) -> None:
     _export(con, cfg, P, K, ex, causal)
 
 
-def _heavy_stages(con, glob, low, minpay, W, S) -> None:
+def _analysis_filter(cfg: Config) -> str:
+    """SQL condition on ts that keeps transfers of the analysis window. Without a context period
+    every collected transfer is analysed (the behaviour of release v1.1)."""
+    before, after = cfg.context_days()
+    if before == 0 and after == 0:
+        return "TRUE"
+    a, b = cfg.window_ts()
+    return f"(ts >= {a} AND ts < {b})"
+
+
+def _heavy_stages(con, glob, low, minpay, W, S, win="TRUE") -> None:
     print("Loading transfers ...")
     con.execute(f"""
         CREATE TABLE transfers AS
@@ -105,7 +116,7 @@ def _heavy_stages(con, glob, low, minpay, W, S) -> None:
                CASE WHEN value_usd = 0 THEN to_addr ELSE from_addr END AS actor,
                CASE WHEN value_usd = 0 THEN from_addr ELSE to_addr END AS target
         FROM transfers
-        WHERE value_usd < {low} AND from_addr <> to_addr
+        WHERE value_usd < {low} AND {win} AND from_addr <> to_addr
           AND from_addr <> '{ZERO_ADDRESS}' AND to_addr <> '{ZERO_ADDRESS}'
     """)
     con.execute(f"""
@@ -114,6 +125,7 @@ def _heavy_stages(con, glob, low, minpay, W, S) -> None:
                right(to_addr, {S}) AS suf
         FROM transfers WHERE value_usd >= {minpay}
     """)
+    con.execute(f"CREATE TABLE normal_win AS SELECT * FROM normal WHERE {win}")
 
     print("Matching lookalike addresses ...")
     con.execute(f"""

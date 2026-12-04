@@ -16,8 +16,11 @@ def run(cfg: Config) -> None:
     con = duckdb.connect()
     glob = (data_dir / "transfers" / "*.parquet").as_posix()
     ds = (data_dir / "dataset.parquet").as_posix()
+    from .dataset import _analysis_filter
+    win = _analysis_filter(cfg)
     tot = con.execute(f"SELECT count(*), count(*) FILTER (WHERE token='USDT'), count(*) FILTER (WHERE token='USDC'), "
-                      f"min(block_number), max(block_number) FROM read_parquet('{glob}')").fetchone()
+                      f"min(block_number), max(block_number) FROM read_parquet('{glob}') WHERE {win}").fetchone()
+    coll = con.execute(f"SELECT count(*), min(block_number), max(block_number) FROM read_parquet('{glob}')").fetchone()
     d = con.execute(f"""
         SELECT count(*), sum(is_zero), sum(label), sum(label) FILTER (WHERE is_zero=1),
                count(DISTINCT target) FILTER (WHERE label=1), count(DISTINCT actor) FILTER (WHERE label=1),
@@ -44,7 +47,9 @@ def run(cfg: Config) -> None:
           f"| D12 | Loss incidents | {len(inc):,} |",
           f"| D13 | Loss (USD) | {inc['payoff_usd'].sum():,.0f} |",
           f"| D14 | Manifest root hash | `{man['root_hash']}` |",
-          f"| D15 | Chunks / node client | {man['n_chunks']:,} / {man.get('node_client')} |", ""]
+          f"| D15 | Chunks / node client | {man['n_chunks']:,} / {man.get('node_client')} |",
+          f"| D16 | Collected incl. context: blocks / transfers | {coll[1]:,} – {coll[2]:,} / {coll[0]:,} |",
+          f"| D17 | Context days before / after the window | {cfg.context_days()[0]:g} / {cfg.context_days()[1]:g} |", ""]
     mp = res / "metrics.json"
     if mp.exists():
         m = json.loads(mp.read_text())

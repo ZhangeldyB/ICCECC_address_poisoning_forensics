@@ -13,7 +13,17 @@ pip install -r requirements.txt
 cp .env.example .env        # then put your Chainstack endpoint in CHAINSTACK_URL
 ```
 
-Python 3.10+ is required. Edit `config.yaml` to set the 30-day window.
+Python 3.10+ is required. Edit `config.yaml` to set the analysis window. The paper (release v1.2)
+uses 1–31 October 2026 with a context period:
+
+```yaml
+context:
+  before_days: 7    # history, so early transfers can be matched with earlier payments
+  after_days: 30    # follow-up, so late transfers get the full 30-day loss horizon
+```
+
+Context days are downloaded and used for matching and loss follow-up, but never labelled.
+Without a `context` block the pipeline behaves exactly like release v1.1.
 
 ## Run
 
@@ -80,5 +90,8 @@ python -m poisonforensics --config config.synth.yaml synth   # then build, train
   emitted by the genuine token contracts are collected.
 - Address aggregates are past-only by default (`causal_features: true`): each transfer sees
   only earlier activity of its actor and target. Set `causal_features: false` in
-  `config.yaml` to reproduce the whole-window variant (Table 3, last column).
+  `config.yaml` to reproduce the whole-window variant.
+- `k_check.py` (sensitivity to K, coverage of the transaction lookups, incident summary) and
+  `sample_check.py` (random sample of alarms and non-alarms for an independent explorer check)
+  are read-only helper scripts used for Section 6 of the paper.
 - Addresses are pseudonymous public data. The pipeline does not link them to people.

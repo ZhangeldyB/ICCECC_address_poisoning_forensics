@@ -8,28 +8,28 @@
   "threshold": 0.5
  },
  "logistic regression (behavioural+context)": {
-  "precision": 0.8941699114719172,
-  "recall": 0.9952597164313817,
-  "f1": 0.9420105193550619,
-  "pr_auc": 0.89634087970122,
-  "roc_auc": 0.9435878859431682,
-  "threshold": 0.3535013667021584
+  "precision": 0.9032115797014535,
+  "recall": 0.9891093582141576,
+  "f1": 0.9442108978767116,
+  "pr_auc": 0.9116327511455617,
+  "roc_auc": 0.9502731719060005,
+  "threshold": 0.48392907050352035
  },
  "LightGBM (behavioural)": {
-  "precision": 0.9097422980278402,
-  "recall": 0.9934612196251318,
-  "f1": 0.9497604271537554,
-  "pr_auc": 0.9793373009617106,
-  "roc_auc": 0.9789019340728555,
-  "threshold": 0.3923549357226682
+  "precision": 0.904308105080623,
+  "recall": 0.996002318266983,
+  "f1": 0.9479429866003188,
+  "pr_auc": 0.9810729285796536,
+  "roc_auc": 0.9795938333925737,
+  "threshold": 0.3592521729255425
  },
  "LightGBM (behavioural+context)": {
-  "precision": 0.9411692188818788,
-  "recall": 0.9910662903741834,
-  "f1": 0.9654734962724679,
-  "pr_auc": 0.9917203612412795,
-  "roc_auc": 0.9910837930310726,
-  "threshold": 0.38403765913139865
+  "precision": 0.9407256078264766,
+  "recall": 0.9936084111796074,
+  "f1": 0.9664441273991738,
+  "pr_auc": 0.9928770248065422,
+  "roc_auc": 0.9920196265407115,
+  "threshold": 0.36337583380027627
  },
  "LightGBM (all (incl. similarity))": {
   "precision": 1.0,
@@ -37,22 +37,22 @@
   "f1": 1.0,
   "pr_auc": 1.0,
   "roc_auc": 1.0,
-  "threshold": 0.5971640008462084
+  "threshold": 0.6318270347302889
  },
  "_outcome_validation": {
-  "n_confirmed_test": 4,
+  "n_confirmed_test": 10,
   "recall_on_confirmed": 1.0
  },
  "_rule_missed_candidates": {
-  "n": 121213
+  "n": 122498
  },
  "_dataset": {
   "n_train": 3000000,
   "n_valid": 1198045,
   "n_test": 3423203,
-  "pos_rate_train": 0.5761223333333333,
+  "pos_rate_train": 0.6126463333333333,
   "pos_rate_test": 0.5715798916979216,
-  "brier_raw": 0.029948305349164882,
-  "brier_calibrated": 0.029289727342608377
+  "brier_raw": 0.028885742195624117,
+  "brier_calibrated": 0.028177569009849735
  }
 }

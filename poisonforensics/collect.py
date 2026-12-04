@@ -62,7 +62,7 @@ def run(cfg: Config) -> None:
     parts, raw_dir = cfg.sub("transfers"), cfg.sub("raw")
     index_path = data_dir / "chunk_index.jsonl"
 
-    start_ts, end_ts = cfg.window_ts()
+    start_ts, end_ts = cfg.collect_window_ts()
     print("Resolving block range for the window ...")
     start_block = rpc.block_at_or_after(start_ts)
     end_block = rpc.block_at_or_after(end_ts) - 1
@@ -76,6 +76,10 @@ def run(cfg: Config) -> None:
                 done.add((r["from_block"], r["to_block"]))
 
     step = int(cfg["collect"]["chunk_blocks"])
+    if done:
+        # Align to the grid of chunks already downloaded, so they are reused rather than fetched again.
+        anchor = min(a for a, _ in done)
+        start_block -= (start_block - anchor) % step
     chunks = [(a, min(a + step - 1, end_block)) for a in range(start_block, end_block + 1, step)]
     todo = [c for c in chunks if c not in done]
     print(f"{len(chunks):,} chunks, {len(todo):,} to download")
